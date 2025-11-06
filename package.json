@@ -1,0 +1,22 @@
+{
+	"name": "ecommerce-experiment",
+	"version": "1.0.0",
+	"private": true,
+	"workspaces": [
+		"packages/*"
+	],
+	"scripts": {
+		"backend": "cd packages/backend && bun run start",
+		"frontend": "cd packages/frontend && bun run dev",
+		"test:baseline": "echo '--- Running Baseline Tests (No Load) ---' && cd packages/testing && bun run run-test.ts --url=http://localhost:3000 && mv test-results.json test-results-baseline.json",
+		"test:highload": "echo '--- Running High Load Tests ---' && (cd packages/testing && k6 run load-test.js &) && sleep 5 && cd packages/testing && bun run run-test.ts --url=http://localhost:3000 && mv test-results.json test-results-high-load.json",
+		"test:all": "bun run test:baseline && bun run test:highload",
+		"test:compare": "echo '✅ Baseline results saved to: packages/testing/test-results-baseline.json' && echo '✅ High-load results saved to: packages/testing/test-results-high-load.json' && echo 'Compare the metrics to analyze rendering strategy performance under load'"
+	},
+	"devDependencies": {
+		"@types/bun": "latest"
+	},
+	"peerDependencies": {
+		"typescript": "^5"
+	}
+}
